@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fagersta Kommun Chatbot - FagerstaChatbot3</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a3a8f 0%, #2d5cc2 100%);
+            color: #333;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(to right, #1a3a8f, #2d5cc2);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .chat-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .chat-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .session-info {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 5px;
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .session-info button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            margin-right: 5px;
+            transition: all 0.3s;
+        }
+        
+        .session-info button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .chat-body {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .user-message {
+            justify-content: flex-end;
+        }
+        
+        .bot-message {
+            justify-content: flex-start;
+        }
+        
+        .message-bubble {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+            line-height: 1.5;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .user-message .message-bubble {
+            background: linear-gradient(to left, #2d5cc2, #1a3a8f);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message .message-bubble {
+            background-color: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            flex-shrink: 0;
+        }
+        
+        .user-message .message-icon {
+            background: linear-gradient(to right, #2d5cc2, #1a3a8f);
+            color: white;
+            order: 2;
+        }
+        
+        .bot-message .message-icon {
+            background-color: #e9ecef;
+            color: #1a3a8f;
+        }
+        
+        .chat-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e0e0e0;
+            background-color: white;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #messageInput {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            outline: none;
+        }
+        
+        #messageInput:focus {
+            border-color: #2d5cc2;
+        }
+        
+        #sendButton {
+            background: linear-gradient(to right, #1a3a8f, #2d5cc2);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #sendButton:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(42, 92, 194, 0.4);
+        }
+        
+        .welcome-message {
+            text-align: center;
+            padding: 20px;
+            background-color: #f0f7ff;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-right: 5px solid #2d5cc2;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 10px 20px;
+            background-color: white;
+            border-radius: 20px;
+            border: 1px solid #e0e0e0;
+            width: fit-content;
+            margin-bottom: 20px;
+        }
+        
+        .typing-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #999;
+            margin: 0 2px;
+            animation: typing 1.4s infinite both;
+        }
+        
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+        
+        .info-box {
+            background-color: #e9f7fe;
+            border-right: 4px solid #2d5cc2;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #1a3a8f;
+        }
+        
+        .memory-info {
+            background-color: #f0f7ff;
+            border: 1px dashed #2d5cc2;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #1a3a8f;
+        }
+        
+        /* Responsiv design */
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 95vh;
+                border-radius: 15px;
+            }
+            
+            .message-bubble {
+                max-width: 85%;
+            }
+            
+            .chat-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .session-info {
+                font-size: 0.7rem;
+            }
+        }
+        
+        /* Dölj sessionsinformation helt */
+        .session-info {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1><i class="fas fa-robot"></i> Fagersta Kommun Chatbot</h1>
+            <p>FagerstaChatbot3 - Hjälper dig att få information från kommunens webbplats</p>
+            <div class="session-info" id="sessionInfo">
+                <i class="fas fa-spinner fa-spin"></i> Initierar session...
+            </div>
+        </div>
+        
+        <div class="chat-body" id="chatBody">
+            <div class="welcome-message">
+                <h3><i class="fas fa-hand-wave"></i> Hej!</h3>
+                <p>Jag är Fagersta kommuns smarta assistent. Jag kan hjälpa dig med information om:</p>
+                <p>• Öppettider för faciliteter under lov • Skridskotider • Infrastrukturprojekt • Aktiviteter och evenemang</p>
+                <p>Fråga mig om allt som rör Fagersta kommun!</p>
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i> Detta är ett examensprojekt. Data kommer från <a href="https://fagersta.se" target="_blank">fagersta.se</a>
+                </div>
+                <div class="memory-info">
+                    <i class="fas fa-brain"></i> <strong>Ny funktion:</strong> Automatiskt minne! Systemet kommer ihåg ditt tidigare samtal.
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-footer">
+            <div class="input-container">
+                <input type="text" id="messageInput" placeholder="Skriv din fråga om Fagersta kommun här..." autocomplete="off">
+                <button id="sendButton">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️
+        // ⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️
+        // Sessionhantering
+        let currentSessionId = localStorage.getItem('fagersta_session_id') || 
+                              `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        // Spara i localStorage
+        localStorage.setItem('fagersta_session_id', currentSessionId);
+        
+        // Uppdatera sessionsinformation i gränssnittet
+        function updateSessionInfo() {
+            const sessionInfo = document.getElementById('sessionInfo');
+            if (sessionInfo) {
+                sessionInfo.innerHTML = `
+                    <i class="fas fa-user-circle"></i> 
+                    Session: ${currentSessionId.substring(0, 12)}...
+                    <button onclick="newSession()" title="Starta ny session">
+                        <i class="fas fa-sync"></i> Ny
+                    </button>
+                    <button onclick="viewSessionStats()" title="Visa sessionsstatistik">
+                        <i class="fas fa-chart-bar"></i> Statistik
+                    </button>
+                `;
+            }
+        }
+        
+        function newSession() {
+            if (confirm("Vill du starta ett nytt konversationssession? Tidigare konversation kommer inte att kommas ihåg.")) {
+                currentSessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                localStorage.setItem('fagersta_session_id', currentSessionId);
+                updateSessionInfo();
+                
+                // Visa meddelande
+                addMessage('<div class="info-box"><i class="fas fa-info-circle"></i> Ny konversationssession startad. Tidigare konversation kommer inte att kommas ihåg.</div>');
+                
+                // Rensa minne från servern
+                fetch(`/api/conversation/${currentSessionId}`, {
+                    method: 'DELETE'
+                }).catch(err => console.log('Not: Kunde inte rensa gammal session:', err));
+            }
+        }
+        
+        function viewSessionStats() {
+            fetch(`/api/conversation/${currentSessionId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        addMessage(`
+                            <div class="memory-info">
+                                <i class="fas fa-chart-bar"></i> <strong>Sessionsstatistik:</strong><br>
+                                • Sessionsnummer: ${currentSessionId.substring(0, 12)}...<br>
+                                • Antal meddelanden: ${data.total_messages}<br>
+                                • Konversationslängd: ${data.conversation_history.length} meddelanden<br>
+                                <small>Du kan starta en ny session genom att klicka på "Ny" ovan</small>
+                            </div>
+                        `);
+                    }
+                })
+                .catch(err => {
+                    addMessage(`<div class="info-box">⚠️ Kan inte ladda sessionsstatistik: ${err.message}</div>`);
+                });
+        }
+        // ⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️
+        // ⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatBody = document.getElementById('chatBody');
+            const messageInput = document.getElementById('messageInput');
+            const sendButton = document.getElementById('sendButton');
+            const typingIndicator = document.getElementById('typingIndicator');
+            
+            // Uppdatera sessionsinformation
+            updateSessionInfo();
+            
+            // Lägg till meddelande i chatten
+            function addMessage(text, isUser = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+                
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'message-icon';
+                iconDiv.innerHTML = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+                
+                const bubbleDiv = document.createElement('div');
+                bubbleDiv.className = 'message-bubble';
+                bubbleDiv.innerHTML = text;
+                
+                if (isUser) {
+                    messageDiv.appendChild(bubbleDiv);
+                    messageDiv.appendChild(iconDiv);
+                } else {
+                    messageDiv.appendChild(iconDiv);
+                    messageDiv.appendChild(bubbleDiv);
+                }
+                
+                chatBody.appendChild(messageDiv);
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }
+            
+            // Visa/dölj skrivindikator
+            function showTypingIndicator() {
+                typingIndicator.style.display = 'block';
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }
+            
+            function hideTypingIndicator() {
+                typingIndicator.style.display = 'none';
+            }
+            
+            // Modifierad sendMessage-funktion med sessionsstöd
+            async function sendMessage() {
+                const text = messageInput.value.trim();
+                if (!text) return;
+                
+                // Lägg till användarmeddelande
+                addMessage(text, true);
+                messageInput.value = '';
+                
+                // Visa skrivindikator
+                showTypingIndicator();
+                
+                try {
+                    // ⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️
+                    // ⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️
+                    // Använd RAG-vägen med att skicka session_id
+                    const response = await fetch('/api/rag-chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ 
+                            question: text,
+                            session_id: currentSessionId  // ⬅️ Lägg till sessions-ID
+                        })
+                    });
+                    // ⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️
+                    // ⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️
+                    
+                    const data = await response.json();
+                    
+                    // Dölj skrivindikator
+                    hideTypingIndicator();
+                    
+                    // Kontrollera fel
+                    if (data.error) {
+                        addMessage(`❌ Fel: ${data.error}`);
+                        return;
+                    }
+                    
+                    // Bygg HTML för svar
+                    let answerHtml = `<div class="ai-response">
+                        <strong>🤖 Fagersta Smart Assistent:</strong><br>
+                        ${data.answer.replace(/\n/g, '<br>')}
+                    </div>`;
+                    
+                    // Lägg till förtroendeindikator
+                    if (data.confidence > 0) {
+                        let confidenceColor = data.confidence > 0.7 ? '#28a745' : 
+                                             data.confidence > 0.4 ? '#ffc107' : '#dc3545';
+                        let confidenceText = data.confidence > 0.7 ? 'Mycket hög' : 
+                                            data.confidence > 0.4 ? 'Medel' : 'Låg';
+                        
+                        answerHtml += `<div style="margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 8px; font-size: 0.85rem;">
+                            <i class="fas fa-chart-line"></i> <strong>Kvalitetsinformation:</strong><br>
+                            • Svarstrovärdighet: <span style="color: ${confidenceColor}; font-weight: bold;">${confidenceText} (${Math.round(data.confidence * 100)}%)</span><br>
+                            • Sökte i <strong>${data.search_details?.pages_searched || 0}</strong> sidor<br>
+                            • Söktid: <strong>${data.search_details?.search_time || 0}</strong> sekunder
+                        </div>`;
+                    }
+                    
+                    // Lägg till källor om de finns
+                    if (data.sources && data.sources.length > 0) {
+                        answerHtml += `<div style="margin-top: 10px; padding: 8px; background: #e7f3ff; border-radius: 8px; font-size: 0.85rem;">
+                            <i class="fas fa-link"></i> <strong>Källor:</strong><br>
+                            ${data.sources.map(src => `• ${src}`).join('<br>')}
+                        </div>`;
+                    }
+                    
+                    // ⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️
+                    // ⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️
+                    // Lägg till minnesinformation
+                    if (data.has_memory) {
+                        answerHtml += `<div style="margin-top: 10px; padding: 8px; background: #f0f7ff; border-radius: 8px; font-size: 0.8rem; border-left: 3px solid #2d5cc2;">
+                            <i class="fas fa-brain"></i> <strong>Minne:</strong> 
+                            Detta svar tar hänsyn till ${data.conversation_length - 1} tidigare meddelanden från ditt samtal.
+                        </div>`;
+                    }
+                    
+                    // Lägg till sessionsinformation
+                    answerHtml += `<div style="margin-top: 10px; padding: 6px; background: #f5f5f5; border-radius: 6px; font-size: 0.7rem; color: #666;">
+                        <i class="fas fa-id-card"></i> Session: ${data.session_id?.substring(0, 12)}... | 
+                        <i class="fas fa-robot"></i> ${data.system || 'FagerstaRAG'} | 
+                        <i class="fas fa-clock"></i> ${data.timestamp || ''}
+                    </div>`;
+                    // ⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️
+                    // ⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️
+                    
+                    addMessage(answerHtml);
+                    
+                } catch (error) {
+                    hideTypingIndicator();
+                    
+                    // Försök med reservversionen
+                    try {
+                        const fallbackResponse = await fetch('/api/realtime-search', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ question: text })
+                        });
+                        
+                        const fallbackData = await fallbackResponse.json();
+                        
+                        let fallbackHtml = `<div class="fallback-response">
+                            <strong>🤖 Fagersta Assist:</strong><br>
+                            ${fallbackData.answer?.replace(/\n/g, '<br>') || 'Kunde inte hitta ett svar.'}
+                        </div>`;
+                        
+                        addMessage(fallbackHtml);
+                        
+                    } catch (fallbackError) {
+                        addMessage(`
+                            ⚠️ <strong>Ursäkta, ett systemfel uppstod:</strong><br>
+                            ${error.message || 'Ingen anslutning tillgänglig'}<br><br>
+                            <small>Prova någon av dessa frågor:</small><br>
+                            • "När är skridskotiderna i Fagerliden?"<br>
+                            • "Vilka är öppettiderna för Fritidsgården?"<br>
+                            • "Finns det några pågående byggprojekt?"
+                        `);
+                        console.error('RAG Error:', error);
+                    }
+                }
+            }
+            
+            // Händelser för att skicka meddelande
+            sendButton.addEventListener('click', sendMessage);
+            
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Fokusera på inmatningsfältet vid laddning
+            messageInput.focus();
+            
+            // Ladda tidigare konversation om den finns
+            setTimeout(() => {
+                if (currentSessionId) {
+                    fetch(`/api/conversation/${currentSessionId}`)
+                        .then(response => {
+                            if (response.ok) return response.json();
+                            throw new Error('Ingen tidigare konversation');
+                        })
+                        .then(data => {
+                            if (data.conversation_history && data.conversation_history.length > 0) {
+                                addMessage(`<div class="memory-info"><i class="fas fa-history"></i> Återställde tidigare konversation (${data.total_messages} meddelanden). Du kan fortsätta där du slutade.</div>`);
+                            }
+                        })
+                        .catch(() => {
+                            // Ingen tidigare konversation, detta är normalt
+                        });
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+flask
+openai
+beautifulsoup4
+requests
+langchain
+chromadb
+python-dotenv
